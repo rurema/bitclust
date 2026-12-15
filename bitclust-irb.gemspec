@@ -7,6 +7,7 @@ Gem::Specification.new do |s|
   s.authors     = ["https://github.com/rurema"]
   s.email       = [""]
   s.homepage    = "https://docs.ruby-lang.org/ja/"
+  s.licenses    = ["Ruby"]
   s.summary     = %Q!irb command to look up Rurema (Japanese Ruby reference manual).!
   s.description =<<EOD
 Rurema is a Japanese ruby documentation project, and
