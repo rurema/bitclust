@@ -411,3 +411,107 @@ HERE
     assert_not_include(html, '.#mf')
   end
 end
+
+class TestClassScreenRootAncestorsHint < Test::Unit::TestCase
+  SRC = <<'HERE'
+= class BasicObject
+basic object
+== Instance Methods
+--- __id__
+id
+= module Kernel
+kernel
+== Instance Methods
+--- then
+then
+= class Object < BasicObject
+include Kernel
+object
+== Instance Methods
+--- hash
+hash
+= module Mixin
+mixin module
+== Instance Methods
+--- mixin_instance_method
+mixin instance method
+= class Plain < Object
+plain class
+== Instance Methods
+--- plain_method
+plain method
+= class Mixed < Object
+include Mixin
+mixed class
+= object Singleton < Mixed
+singleton object
+= object Bare
+bare object
+HERE
+
+  def setup
+    @lib, = BitClust::RRDParser.parse(SRC, 'testlib')
+    datadir = File.expand_path('../data/bitclust', __dir__)
+    @manager = BitClust::ScreenManager.new(
+      :templatedir => "#{datadir}/template.offline",
+      :catalogdir => "#{datadir}/catalog",
+      :encoding => 'utf-8',
+      :default_encoding => 'utf-8',
+      :base_url => '',
+      :target_version => '3.4'
+    )
+    @db = BitClust::MethodDatabase.dummy('version' => '3.4')
+  end
+
+  def render(name)
+    @manager.class_screen(@lib.fetch_class(name), :database => @db).body
+  end
+
+  def hint_of(html)
+    html[%r{<p class="ancestor-hint">(.*?)</p>}m, 1]
+  end
+
+  def linked_names(fragment)
+    fragment.scan(%r{<a [^>]*>([^<]*)</a>}).flatten
+  end
+
+  def test_class_with_only_root_ancestors_shows_hint_under_ancestor_methods_headline
+    html = render('Plain')
+    assert_include(html, '継承しているメソッド')
+    hint = hint_of(html)
+    assert_not_nil(hint)
+    assert_equal(%w[Object Kernel BasicObject], linked_names(hint))
+    assert_include(hint, 'で定義されたメソッドも使えます。')
+  end
+
+  def test_root_ancestor_methods_are_still_not_listed
+    html = render('Plain')
+    assert_not_include(html, 'Objectから継承しているメソッド')
+    assert_not_include(html, 'Kernelから継承しているメソッド')
+  end
+
+  def test_hint_follows_the_inherited_method_lists
+    html = render('Mixed')
+    assert_operator(html.index('Mixinから継承しているメソッド'), :<, html.index('<p class="ancestor-hint">'))
+    assert_equal(%w[Object Kernel BasicObject], linked_names(hint_of(html)))
+  end
+
+  def test_object_page_links_to_kernel_and_basic_object_but_not_itself
+    assert_equal(%w[Kernel BasicObject], linked_names(hint_of(render('Object'))))
+  end
+
+  def test_pages_without_root_ancestors_have_no_hint
+    %w[BasicObject Kernel Mixin Bare].each do |name|
+      html = render(name)
+      assert_nil(hint_of(html), name)
+      assert_not_include(html, '継承しているメソッド', name)
+      assert_equal(html.scan('<dl>').size, html.scan('</dl>').size, name)
+    end
+  end
+
+  def test_singleton_object_page_has_no_hint_but_keeps_the_inherited_method_lists
+    html = render('Singleton')
+    assert_nil(hint_of(html))
+    assert_include(html, 'Mixinから継承しているメソッド')
+  end
+end

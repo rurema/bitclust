@@ -16,6 +16,8 @@ Ancestor Methods %s
 %sから継承しているメソッド
 Ancestor Singleton Methods %s
 %sから継承している特異メソッド
+Methods defined in %s are also available.
+このほか %s で定義されたメソッドも使えます。
 Builtin
 組み込み
 Builtin Library
