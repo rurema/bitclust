@@ -149,7 +149,9 @@
 </dl>
 
 <%
-_myself, *ancestors = @entry.ancestors.reject { |c| %w[Object Kernel BasicObject].include?(c.name) }
+_myself, *all_ancestors = @entry.ancestors
+root_ancestors, ancestors = all_ancestors.partition { |c| %w[Object Kernel BasicObject].include?(c.name) }
+root_ancestors = [] if @entry.object?
 displayed_instance_methods = Set.new((ents.instance_methods + ents.redefined.select(&:instance_method?)).flat_map(&:names))
 displayed_singleton_methods = Set.new((ents.singleton_methods + ents.redefined.select(&:singleton_method?)).flat_map(&:names))
 undefined_methods = @entry.partitioned_entries.undefined
@@ -157,8 +159,10 @@ undefined_instance_methods = undefined_methods.select(&:instance_method?)
 undefined_singleton_methods = undefined_methods.select(&:singleton_method?)
 %>
 
-<% unless ancestors.empty? %>
+<% unless ancestors.empty? && root_ancestors.empty? %>
   <%= headline(_("Ancestor Methods")) %>
+<% end %>
+<% unless ancestors.empty? %>
 <dl>
   <%# Singleton methods are inherited only through the superclass chain, not from included modules. %>
   <% ancestors.select(&:class?).each do |c|
@@ -195,9 +199,12 @@ undefined_singleton_methods = undefined_methods.select(&:singleton_method?)
   </ul>
 </dd>
 <%
-  end
-end %>
+  end %>
 </dl>
+<% end %>
+<% unless root_ancestors.empty? %>
+<p class="ancestor-hint"><%= _('Methods defined in %s are also available.', root_ancestors.map { |c| class_link(c.name) }.join(' / ')) %></p>
+<% end %>
 
 <%
     dyninc_groups = @entry.dynamically_included_entries.group_by(&:klass)
