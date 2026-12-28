@@ -11,7 +11,7 @@ hoge class
 foo method
 HERE
 
-  WASM_URL = 'https://cdn.jsdelivr.net/npm/@ruby/3.4-wasm-wasi@2.9.3-2.9.4/dist/ruby+stdlib.wasm'
+  WASM_URL = 'https://cdn.jsdelivr.net/npm/@ruby/3.4-wasm-wasi@2.11.1/dist/ruby+stdlib.wasm'
   META_TAG = %Q(<meta name="rurema-run-ruby-wasm" content="#{WASM_URL}">)
 
   def render(manager_options)

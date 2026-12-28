@@ -44,7 +44,7 @@ class TestStatichtmlRunRubyWasm < Test::Unit::TestCase
   end
 
   def test_option_is_parsed
-    url = 'https://cdn.jsdelivr.net/npm/@ruby/3.4-wasm-wasi@2.9.3-2.9.4/dist/ruby+stdlib.wasm'
+    url = 'https://cdn.jsdelivr.net/npm/@ruby/3.4-wasm-wasi@2.11.1/dist/ruby+stdlib.wasm'
     cmd = BitClust::Subcommands::StatichtmlCommand.new
     cmd.parse(["--run-ruby-wasm=#{url}"])
     assert_equal(url, cmd.instance_variable_get(:@run_ruby_wasm))
