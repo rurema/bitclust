@@ -13,7 +13,7 @@
 // also just call worker.terminate() (STOP button / timeout); the worker does
 // not need to post anything in that case.
 
-const VM_ESM_URL = 'https://cdn.jsdelivr.net/npm/@ruby/wasm-wasi@2.9.3-2.9.4/dist/browser/+esm'
+const VM_ESM_URL = 'https://cdn.jsdelivr.net/npm/@ruby/wasm-wasi@2.11.1/dist/browser/+esm'
 
 // Same idea as run.js's old (pre-Worker) PRELUDE -- redirect $stdout/$stderr
 // -- but instead of buffering into a StringIO for one bulk read at the end,
